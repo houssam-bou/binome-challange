@@ -1,3 +1,25 @@
+<?php
+require __DIR__ . '/config/data.php';
+
+if ($_SERVER['REQUEST_METHOD'] == 'POST'){
+
+  $email = $_POST['email'];
+  $password = $_POST['password'];
+
+  $stmt = $pdo->prepare("SELECT email , password FROM users WHERE email = ? ");
+  if ($email)
+
+
+    if (!$) {
+      header("Location: sign_up.php");
+      $errors[] = "eruuuuuur";
+    }
+    header("Location: login.php");
+    exit();
+
+}
+
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,7 +39,7 @@
       <h1>Login</h1>
       <p class="card-description">Enter your email and password to continue.</p>
 
-      <form action="index.php" method="get">
+      <form action="index.php" method="post">
         <div class="form-group">
           <label for="email">Email</label>
           <input type="email" id="email" name="email" placeholder="john.doe@example.com" autocomplete="email" required>

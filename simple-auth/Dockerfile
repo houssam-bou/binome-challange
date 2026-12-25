@@ -1,5 +1,2 @@
-FROM nginx:alpine
-
-COPY html/ /usr/share/nginx/html/
-
-EXPOSE 80
+FROM php:8.3-apache
+RUN docker-php-ext-install pdo pdo_mysql

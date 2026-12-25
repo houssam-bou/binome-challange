@@ -1,0 +1,67 @@
+
+<?php
+session_start();
+require __DIR__ . '/config/data.php';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    $name = trim($_POST['name']);
+    $email = trim($_POST['email']);
+    $password = $_POST['password'];
+
+    $errors = [];
+
+    // Validation
+    if ($name === '') {
+        $errors[] = "Name is required";
+    }
+
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $errors[] = "Invalid email";
+    }
+
+    if (strlen($password) < 8) {
+        $errors[] = "Password must contain at least 8 characters";
+    }
+
+    if (empty($errors)) {
+
+        // Check email
+        $check = $pdo->prepare(
+            "SELECT id FROM users WHERE email = :email"
+        );
+
+        $check->execute(['email' => $email]);
+
+        if ($check->fetch()) {
+            $errors[] = "Email already exists";
+        } else {
+
+            // Hash password
+            $hashedPassword = password_hash(
+                $password,
+                PASSWORD_DEFAULT
+            );
+
+            // Insert user
+            $query = "INSERT INTO users (name, email, password)
+                      VALUES (:name, :email, :password)";
+
+            $stmt = $pdo->prepare($query);
+
+            $stmt->execute([
+                'name' => $name,
+                'email' => $email,
+                'password' => $hashedPassword
+            ]);
+
+            // Session
+            $_SESSION['user_id'] = $pdo->lastInsertId();
+            $_SESSION['user_name'] = $name;
+
+            header('Location: index.php');
+            exit();
+        }
+    }
+}
+?>
